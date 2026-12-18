@@ -1,0 +1,10 @@
+codigo_cuenta,cuenta,grupo,comportamiento,unidad_fisica
+710505,Materias primas - arcillas y minerales,Materia prima,variable,kg
+710510,"Esmaltes, fritas y tintas",Materia prima,variable,
+710520,Material de empaque,Materia prima,variable,
+720505,Mano de obra directa,Mano de obra,fijo,
+730505,Mano de obra indirecta,Costos indirectos,fijo,
+733505,Gas natural,Costos indirectos,variable,m³
+733510,Energía eléctrica,Costos indirectos,variable,kWh
+734505,Mantenimiento y reparaciones,Costos indirectos,fijo,
+736005,Depreciación maquinaria y equipo,Costos indirectos,fijo,

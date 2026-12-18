@@ -1,0 +1,14 @@
+codigo_cc,centro_costo,planta,gerencia,tipo
+CC-110,Molienda y atomizado,REV,Gerencia de Producción,productivo
+CC-120,Prensado y secado,REV,Gerencia de Producción,productivo
+CC-130,Esmaltado y decoración,REV,Gerencia de Producción,productivo
+CC-140,Horno y clasificación,REV,Gerencia de Producción,productivo
+CC-210,Molienda y atomizado,POR,Gerencia de Producción,productivo
+CC-220,Prensado y decoración digital,POR,Gerencia de Producción,productivo
+CC-230,Horno de rodillos,POR,Gerencia de Producción,productivo
+CC-240,Rectificado y empaque,POR,Gerencia de Producción,productivo
+CC-310,Preparación de pastas y colado,SAN,Gerencia de Producción,productivo
+CC-320,Esmaltado,SAN,Gerencia de Producción,productivo
+CC-330,Horno y empaque,SAN,Gerencia de Producción,productivo
+CC-910,Mantenimiento,COMP,Gerencia Técnica,apoyo
+CC-920,Calidad y laboratorio,COMP,Gerencia de Calidad,apoyo

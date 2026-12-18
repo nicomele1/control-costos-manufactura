@@ -1,0 +1,4 @@
+codigo_planta,planta,unidad,velocidad_ideal_h,costo_unitario_base
+REV,Revestimiento,m²,1350,30000
+POR,Porcelanato,m²,720,46000
+SAN,Sanitarios,unidades,115,165000

@@ -149,10 +149,19 @@ reparto_centros:
 
 # Ruido del real frente al estándar (desviación estándar relativa). Supuesto.
 ruido:
-  produccion: 0.025
-  consumo: 0.015
-  precio: 0.010
+  oee: 0.012          # disponibilidad y rendimiento (puntos porcentuales)
+  calidad: 0.004
+  consumo: 0.012
+  precio: 0.008
   gasto_fijo: 0.025
+# La planta real rinde un poco menos que lo presupuestado (sesgo en puntos de OEE). Supuesto.
+sesgo_real: {disponibilidad: -0.010, rendimiento: -0.008, calidad: -0.003}
+# Parte del consumo real de gas y energía que no depende del volumen (hornos y secaderos en
+# espera, iluminación, compresores). El presupuesto la trata como variable, así que cuando el
+# volumen cae aparece una variación de eficiencia. Supuesto.
+fraccion_fija_consumo: {gas: 0.15, energia: 0.10}
+# Horas de capacitación promedio por trabajador al mes (sintético)
+capacitacion_horas: {REV: 4.6, POR: 4.1, SAN: 3.3}
 
 # Anomalías sembradas a propósito en los datos sintéticos
 anomalias:
@@ -160,7 +169,7 @@ anomalias:
      descripcion: "Quemadores desajustados en el horno de porcelanato"}
   - {tipo: paro_planta, planta: REV, mes: "2025-10", disponibilidad: 0.48,
      sobrecosto_mantenimiento: 0.60, descripcion: "Falla del horno y mantenimiento correctivo"}
-  - {tipo: deriva_energia, planta: SAN, desde: "2026-05", magnitud: 0.07,
+  - {tipo: deriva_energia, planta: SAN, desde: "2026-05", magnitud: 0.035,
      descripcion: "Deterioro progresivo de compresores del colado a presión"}
 
 # ---------------------------------------------------------------------------
