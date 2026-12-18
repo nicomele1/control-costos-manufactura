@@ -297,7 +297,11 @@ def tabla_alertas(
     ``costos`` debe traer la columna ``valor_ppto_flex`` (``kpis.con_presupuesto_flexible``).
     """
     control = graficos_control(especificos, cfg_alertas["control"])
-    unidades = dict(zip(plantas["codigo_planta"], plantas["unidad"], strict=True))
+    singular = {"unidades": "unidad"}
+    unidades = {
+        c: singular.get(u, u)
+        for c, u in zip(plantas["codigo_planta"], plantas["unidad"], strict=True)
+    }
     unidades["COMP"] = "u"
     tablas = [
         alertas_presupuestales(costos, cfg_alertas),
