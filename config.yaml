@@ -1,0 +1,227 @@
+# Configuración del modelo de control de costos de Cerámicas Andinas S.A.S. (empresa ficticia).
+# Todo valor marcado como "supuesto" es ilustrativo; los que vienen de una fuente pública
+# lo indican en el comentario y en data/FUENTES.md.
+
+empresa: "Cerámicas Andinas S.A.S."
+semilla: 20251
+periodo:
+  inicio: "2025-01"
+  fin: "2026-11"
+moneda: "COP"
+
+# ---------------------------------------------------------------------------
+# Datos reales
+# ---------------------------------------------------------------------------
+datos_reales:
+  # Precio de bolsa nacional ponderado diario (XM, métrica PPPrecBolsNaci). Se descarga desde
+  # 2024 porque el precio presupuestado de 2025 se basa en lo observado en 2024.
+  xm_inicio: "2024-01-01"
+  xm_fin: "2026-11-30"
+  # Componentes que se suman al precio de bolsa para llegar al costo del kWh puesto en planta
+  # (transmisión, distribución, comercialización, pérdidas y restricciones). Supuesto fijo.
+  margen_comercializacion_cop_kwh: 320
+  # El presupuesto de energía usa el precio "esperado a inicio de año": promedio de bolsa de
+  # enero a este mes del año anterior (lo que se conocía al preparar el presupuesto).
+  mes_corte_expectativa_energia: 10
+  # Índices DANE usados para indexar precios (ver src/datos_reales.py).
+  # El presupuesto de cada año toma el último índice conocido (septiembre del año anterior) y
+  # lo proyecta con la variación anual observada en ese mes hasta la mitad del año
+  # presupuestado (9 meses).
+  mes_indice_presupuesto: 9
+  meses_proyeccion_presupuesto: 9
+  base_precios: "2024-12"
+  timeout_segundos: 60
+
+# Estructura de costos de la EAM 2024 (DANE). calibrar_eam.py la recalcula si encuentra los
+# microdatos en data/raw/eam/ o el extracto de anexos en data/raw/; si no, usa estos valores,
+# que salen de los anexos públicos de la EAM 2024p para las clases CIIU 2392 y 2393.
+eam:
+  clases_calibracion: [2392, 2393]
+  participaciones_por_defecto:
+    materias_primas: 0.3455
+    energia_electrica: 0.0813
+    otros_energeticos: 0.1510
+    personal: 0.2404
+    depreciacion: 0.0607
+    otros: 0.1211
+
+# ---------------------------------------------------------------------------
+# Plantas (supuestos de la empresa ficticia)
+# ---------------------------------------------------------------------------
+plantas:
+  REV:
+    nombre: "Revestimiento"
+    unidad: "m²"
+    velocidad_ideal_h: 1350        # m²/hora con el horno a velocidad nominal
+    costo_unitario_base: 30000     # COP por m² bueno a precios de dic-2024 (supuesto)
+    kg_mp_por_unidad: 21.0         # kg de pasta por m² producido (supuesto)
+    disponibilidad_ppto: 0.92
+    rendimiento_ppto: 0.90
+    calidad_ppto: 0.970
+    # Multiplicadores sobre la estructura EAM para diferenciar las plantas (supuesto).
+    ajuste_participacion: {}
+  POR:
+    nombre: "Porcelanato"
+    unidad: "m²"
+    velocidad_ideal_h: 720
+    costo_unitario_base: 46000
+    kg_mp_por_unidad: 24.0
+    disponibilidad_ppto: 0.92
+    rendimiento_ppto: 0.90
+    calidad_ppto: 0.960
+    ajuste_participacion: {otros_energeticos: 1.15, energia_electrica: 1.10}
+  SAN:
+    nombre: "Sanitarios"
+    unidad: "unidades"
+    velocidad_ideal_h: 115
+    costo_unitario_base: 165000
+    kg_mp_por_unidad: 26.0
+    disponibilidad_ppto: 0.92
+    rendimiento_ppto: 0.90
+    calidad_ppto: 0.920
+    ajuste_participacion: {personal: 1.30, materias_primas: 0.85}
+
+# Horas planeadas de parada por mes (fracción de las horas calendario). Diciembre y enero
+# tienen mantenimientos programados de horno. Supuesto.
+paradas_planificadas: {1: 0.08, 2: 0.03, 3: 0.03, 4: 0.03, 5: 0.03, 6: 0.04,
+                       7: 0.03, 8: 0.03, 9: 0.03, 10: 0.03, 11: 0.03, 12: 0.10}
+
+# Mano de obra
+costo_mensual_trabajador_base: 4600000   # COP, salario + prestaciones, dic-2024 (supuesto)
+# Jornada máxima legal semanal en Colombia (Ley 2101 de 2021): 46 h desde jul-2024,
+# 44 h desde jul-2025 y 42 h desde jul-2026.
+jornada_semanal:
+  - {desde: "2024-07", horas: 46}
+  - {desde: "2025-07", horas: 44}
+  - {desde: "2026-07", horas: 42}
+ausentismo: 0.04
+
+# Gas natural: precio sintético (no hay una serie pública mensual de fácil descarga para
+# usuario industrial). Se indexa con el IPP y desde julio de 2026 sube por el escenario de
+# importación (choque sintético).
+gas:
+  precio_base_cop_m3: 2150
+  choque_desde: "2026-07"
+  choque_pct: 0.18
+
+# Reparto de la estructura EAM en cuentas contables
+reparto_cuentas:
+  materias_primas: {"710505": 0.72, "710510": 0.20, "710520": 0.08}
+  energia_electrica: {"733510": 1.0}
+  otros_energeticos: {"733505": 1.0}
+  personal: {"720505": 0.85, "730505": 0.15}
+  depreciacion: {"736005": 1.0}
+  otros: {"734505": 1.0}
+
+# Reparto de cada cuenta entre centros de costo (pesos por planta; "comp" = centros
+# compartidos, que luego se prorratean por horas operativas). Supuesto.
+reparto_centros:
+  REV:
+    "710505": {CC-110: 1.0}
+    "710510": {CC-130: 1.0}
+    "710520": {CC-140: 1.0}
+    "733505": {CC-110: 0.35, CC-140: 0.65}
+    "733510": {CC-110: 0.35, CC-120: 0.30, CC-130: 0.10, CC-140: 0.25}
+    "720505": {CC-110: 0.20, CC-120: 0.25, CC-130: 0.25, CC-140: 0.30}
+    "730505": {CC-910: 0.60, CC-920: 0.40}
+    "734505": {CC-110: 0.15, CC-120: 0.20, CC-130: 0.10, CC-140: 0.20, CC-910: 0.35}
+    "736005": {CC-110: 0.20, CC-120: 0.25, CC-130: 0.15, CC-140: 0.35, CC-920: 0.05}
+  POR:
+    "710505": {CC-210: 1.0}
+    "710510": {CC-220: 1.0}
+    "710520": {CC-240: 1.0}
+    "733505": {CC-210: 0.30, CC-230: 0.70}
+    "733510": {CC-210: 0.30, CC-220: 0.30, CC-230: 0.20, CC-240: 0.20}
+    "720505": {CC-210: 0.20, CC-220: 0.30, CC-230: 0.20, CC-240: 0.30}
+    "730505": {CC-910: 0.60, CC-920: 0.40}
+    "734505": {CC-210: 0.15, CC-220: 0.20, CC-230: 0.20, CC-240: 0.10, CC-910: 0.35}
+    "736005": {CC-210: 0.20, CC-220: 0.30, CC-230: 0.30, CC-240: 0.15, CC-920: 0.05}
+  SAN:
+    "710505": {CC-310: 1.0}
+    "710510": {CC-320: 1.0}
+    "710520": {CC-330: 1.0}
+    "733505": {CC-330: 1.0}
+    "733510": {CC-310: 0.40, CC-320: 0.25, CC-330: 0.35}
+    "720505": {CC-310: 0.45, CC-320: 0.30, CC-330: 0.25}
+    "730505": {CC-910: 0.60, CC-920: 0.40}
+    "734505": {CC-310: 0.25, CC-320: 0.15, CC-330: 0.25, CC-910: 0.35}
+    "736005": {CC-310: 0.35, CC-320: 0.20, CC-330: 0.40, CC-920: 0.05}
+
+# Ruido del real frente al estándar (desviación estándar relativa). Supuesto.
+ruido:
+  produccion: 0.025
+  consumo: 0.015
+  precio: 0.010
+  gasto_fijo: 0.025
+
+# Anomalías sembradas a propósito en los datos sintéticos
+anomalias:
+  - {tipo: sobreconsumo_gas, planta: POR, centro: CC-230, mes: "2026-03", magnitud: 0.25,
+     descripcion: "Quemadores desajustados en el horno de porcelanato"}
+  - {tipo: paro_planta, planta: REV, mes: "2025-10", disponibilidad: 0.48,
+     sobrecosto_mantenimiento: 0.60, descripcion: "Falla del horno y mantenimiento correctivo"}
+  - {tipo: deriva_energia, planta: SAN, desde: "2026-05", magnitud: 0.07,
+     descripcion: "Deterioro progresivo de compresores del colado a presión"}
+
+# ---------------------------------------------------------------------------
+# Alertas
+# ---------------------------------------------------------------------------
+alertas:
+  umbral_desviacion: 0.05          # ±5 % frente al presupuesto
+  severidad: {media: 0.10, alta: 0.20}
+  monto_minimo_cop: 50000000       # se ignoran desviaciones menores a este valor absoluto
+  control:
+    meses_linea_base: 12
+    sigmas: 3
+    racha: 7
+    # Fase I del gráfico de control: se excluyen de la línea base los puntos que ya caen
+    # fuera de ±3σ y se recalculan los límites una vez.
+    excluir_atipicos_linea_base: true
+
+# ---------------------------------------------------------------------------
+# Inventario y provisiones
+# ---------------------------------------------------------------------------
+inventario:
+  fecha_corte: "2026-11-30"
+  referencias: {MP: 60, PP: 30, PT: 120, REP: 90}
+  rangos_dias: [90, 180, 365]      # 0-90, 91-180, 181-365, >365
+  etiquetas_rangos: ["0-90", "91-180", "181-365", ">365"]
+  # Porcentaje de provisión por categoría y rango de antigüedad (supuesto de política contable)
+  porcentajes_provision:
+    MP:  [0.00, 0.05, 0.20, 0.50]
+    PP:  [0.00, 0.10, 0.30, 0.70]
+    PT:  [0.00, 0.10, 0.35, 0.75]
+    REP: [0.00, 0.00, 0.10, 0.30]
+  # Saldo contable de la provisión al cierre anterior (31-oct-2026). Sintético.
+  provision_anterior_cop: 1650000000
+  cuentas_asiento:
+    gasto: {codigo: "519915", nombre: "Provisión (deterioro) de inventarios"}
+    provision: {codigo: "149905", nombre: "Provisión de inventarios"}
+    recuperacion: {codigo: "425050", nombre: "Recuperación de provisiones"}
+
+# ---------------------------------------------------------------------------
+# Tablero BSC: meta y sentido de cada indicador (supuesto de la gerencia)
+# ---------------------------------------------------------------------------
+bsc:
+  tolerancia_amarillo: 0.05
+  indicadores:
+    - {perspectiva: "Financiera", indicador: "Ejecución presupuestal YTD", unidad: "%",
+       meta: 1.00, sentido: "menor"}
+    - {perspectiva: "Financiera", indicador: "Costo unitario Revestimiento vs presupuesto",
+       unidad: "%", meta: 1.00, sentido: "menor"}
+    - {perspectiva: "Financiera", indicador: "Provisión / valor de inventario", unidad: "%",
+       meta: 0.08, sentido: "menor"}
+    - {perspectiva: "Procesos internos", indicador: "OEE promedio", unidad: "%",
+       meta: 0.75, sentido: "mayor"}
+    - {perspectiva: "Procesos internos", indicador: "Consumo de gas vs estándar", unidad: "%",
+       meta: 1.00, sentido: "menor"}
+    - {perspectiva: "Procesos internos", indicador: "Consumo de energía vs estándar",
+       unidad: "%", meta: 1.00, sentido: "menor"}
+    - {perspectiva: "Clientes y calidad", indicador: "Calidad de primera", unidad: "%",
+       meta: 0.955, sentido: "mayor"}
+    - {perspectiva: "Clientes y calidad", indicador: "Cumplimiento del plan de producción",
+       unidad: "%", meta: 0.98, sentido: "mayor"}
+    - {perspectiva: "Aprendizaje y crecimiento", indicador: "Productividad vs presupuesto",
+       unidad: "%", meta: 1.00, sentido: "mayor"}
+    - {perspectiva: "Aprendizaje y crecimiento", indicador: "Horas de capacitación por trabajador",
+       unidad: "h", meta: 4.0, sentido: "mayor"}

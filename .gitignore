@@ -1,0 +1,15 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Salidas regenerables con `python main.py`
+output/
+
+# Archivos pesados de fuentes públicas (se conservan extractos en CSV)
+data/raw/*.xlsx
+data/raw/*.xls
+data/raw/eam/
