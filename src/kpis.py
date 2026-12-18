@@ -32,6 +32,24 @@ def tabla_costos(
     return base
 
 
+def con_presupuesto_flexible(costos: pd.DataFrame, produccion: pd.DataFrame) -> pd.DataFrame:
+    """Agrega ``valor_ppto_flex``: el presupuesto ajustado al volumen real.
+
+    Cuentas variables: ``presupuesto × Q_real / Q_ppto`` de su planta. Cuentas fijas y centros
+    compartidos: el mismo presupuesto.
+    """
+    factor = produccion.assign(
+        factor_volumen=produccion["unidades_buenas"] / produccion["produccion_ppto"]
+    )[["planta", "mes", "factor_volumen"]]
+    d = costos.merge(factor, on=["planta", "mes"], how="left")
+    d["factor_volumen"] = d["factor_volumen"].fillna(1.0)
+    variable = d["comportamiento"] == "variable"
+    d["valor_ppto_flex"] = np.where(
+        variable, d["valor_ppto"] * d["factor_volumen"], d["valor_ppto"]
+    )
+    return d.drop(columns="factor_volumen")
+
+
 def _variaciones(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["variacion"] = df["valor_real"] - df["valor_ppto"]
